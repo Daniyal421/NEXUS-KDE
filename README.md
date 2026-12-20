@@ -9,6 +9,9 @@ proper part of the desktop:
   components and colours, so it follows your theme (light or dark) like any other applet.
   Replies stream in, tool steps show as they happen, and anything risky pops up an
   **Allow / Deny** card first.
+- **Live captions in the panel**: while you talk, what NEXUS hears appears next to the orb;
+  while it answers, the reply streams in there too (long ones scroll), then it tucks away.
+  No need to open the chat. Turn them off or change their width in the widget's settings.
 - **KDE keyboard shortcuts**: Meta+A opens the chat, Meta+Space talks, Meta+X explains the
   text you've highlighted, Meta+Shift+B shows the browser NEXUS uses for web tasks.
 - **A KWin backend**: NEXUS can list, focus, move, resize, hide and close windows and switch
@@ -67,6 +70,9 @@ replies, same features).
 ## Using it
 
 - **Click the orb** (or Meta+A) to chat. **Middle-click** it, or press Meta+Space, to talk.
+- **Captions** show next to the orb in a horizontal panel while you talk and while NEXUS
+  replies; they hide while the chat is open. Right-click the orb → *Configure NEXUS…* to
+  switch them off or set their width.
 - Right-click the orb for a new conversation, switching cute/normal mode, or the settings file.
 - Highlight text anywhere and press **Meta+X**: NEXUS explains it (passwords and keys are
   detected and never sent to the model).

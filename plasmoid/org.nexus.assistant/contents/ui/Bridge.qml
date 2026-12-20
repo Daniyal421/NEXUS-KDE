@@ -18,6 +18,8 @@ Item {
     property string heard: ""
     property string streaming: ""          // the reply being written right now
     property var approval: null             // the pending approval request, if any
+    property string caption: ""             // panel captions: what you said / what NEXUS is saying
+    property string captionRole: ""         // "user" | "assistant"
     property var models: []
     property bool starting: false
     readonly property ListModel messages: ListModel {}
@@ -64,6 +66,17 @@ Item {
         messages.append({ role: role, text: text || "", kind: kind || "msg", time: time || "" })
     }
 
+    // Captions stay up while NEXUS speaks, then fade; without voice, long enough to read.
+    function _readMs(text) { return Math.max(4000, Math.min(20000, 3500 + text.length * 60)) }
+    function _caption(role, text, holdMs) {
+        captionRole = role
+        caption = text || ""
+        _hold(holdMs)
+    }
+    property bool captionPinned: false     // the panel is still scrolling through it
+    property double _captionUntil: 0       // when the caption goes away (0 = not yet)
+    function _hold(ms) { _captionUntil = ms > 0 ? Date.now() + ms : 0 }
+
     function _handle(m) {
         switch (m.t) {
         case "hello":
@@ -73,26 +86,37 @@ Item {
             messages.clear(); streaming = ""
             for (const c of (m.conversation || [])) _add(c.role, c.text, "msg", c.time)
             break
-        case "state": state = m.state; detail = m.detail || ""; if (m.state !== "listening") heard = ""; break
+        case "state": {
+            const prev = state
+            state = m.state; detail = m.detail || ""
+            if (m.state !== "listening") heard = ""
+            if (m.state === "speaking") _hold(0)
+            else if (prev === "speaking" && caption) _hold(2500)
+            else if (prev === "listening" && captionRole === "user" && caption) _hold(8000)
+            break
+        }
         case "mode": mode = m.mode; break
         case "voice": voice = m.mode; break
         case "mic": micMuted = !!m.muted; break
-        case "heard": heard = m.text; break
-        case "user": streaming = ""; _add("user", m.text, "msg", m.time); break
-        case "chunk": streaming += m.text; break
-        case "retract": streaming = ""; break
+        case "heard": heard = m.text; if (m.text) _caption("user", m.text, 0); break
+        case "user": streaming = ""; _add("user", m.text, "msg", m.time); _caption("user", m.text, 8000); break
+        case "chunk": streaming += m.text; _caption("assistant", streaming, 0); break
+        case "retract": streaming = ""; if (captionRole === "assistant") _caption("", "", 0); break
         case "reply":
             streaming = ""
-            if (m.text) _add("assistant", m.text, m.ok === false ? "error" : "msg", m.time)
+            if (m.text) {
+                _add("assistant", m.text, m.ok === false ? "error" : "msg", m.time)
+                _caption("assistant", m.text, state === "speaking" ? 0 : _readMs(m.text))
+            }
             break
-        case "proactive": _add("assistant", m.text, "proactive", m.time); break
+        case "proactive": _add("assistant", m.text, "proactive", m.time); _caption("assistant", m.text, _readMs(m.text)); break
         case "tool":
             if (m.phase === "started") _add("tool", m.summary, "tool")
             else if (m.phase === "failed") _add("tool", m.summary, "toolfail")
             break
         case "approval": approval = m; control("show"); break
         case "approval_done": if (approval && approval.id === m.id) approval = null; break
-        case "cleared": messages.clear(); streaming = ""; break
+        case "cleared": messages.clear(); streaming = ""; _caption("", "", 0); break
         case "models": models = m.models || []; model = m.active || model; break
         case "control": control(m.command); break
         case "toast": toast(m.kind, m.text); break
@@ -103,7 +127,7 @@ Item {
         id: socket
         active: false
         url: "ws://127.0.0.1:" + bridge._port
-        onStatusChanged: {
+        onStatusChanged: status => {
             if (status === WebSocket.Open) {
                 sendTextMessage(JSON.stringify({ token: bridge._token }))
                 sendTextMessage(JSON.stringify({ cmd: "hello" }))
@@ -134,6 +158,10 @@ Item {
         }
     }
 
+    Timer {
+        interval: 250; repeat: true; running: bridge.caption.length > 0
+        onTriggered: if (!bridge.captionPinned && bridge._captionUntil > 0 && Date.now() >= bridge._captionUntil) { bridge.caption = ""; bridge._captionUntil = 0 }
+    }
     Timer { id: retry; interval: 3000; onTriggered: bridge.reconnect() }
     Timer { interval: 45000; running: bridge.starting; onTriggered: bridge.starting = false }
 
