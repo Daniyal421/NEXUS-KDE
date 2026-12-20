@@ -1,0 +1,30 @@
+# NEXUS settings, written by NEXUS-KDE's install.sh. Anything not listed uses NEXUS's default
+# (see `nexus --dump-config`). Restart NEXUS after editing.
+version = 1
+
+[ui]
+desktop = "kde"              # KWin backend: windows, virtual desktops, Spectacle, ydotool
+websocket_bridge = "auto"    # the Plasma widget's link (127.0.0.1 + a private token)
+
+[companion]
+location = "@LOCATION@"      # for weather; empty = NEXUS asks
+home_assistant_url = "@HASS_URL@"
+
+[general]
+personality = "default"
+
+[voice.tts]
+engine = "kitten"
+local_fallback = "kitten"
+elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"
+
+[voice.stt]
+executable = "~/whisper.cpp/@WHISPER_BUILD@/bin/whisper-cli"
+model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
+
+[modes]
+current = "normal"
+
+[modes.cute]
+engine = "@CUTE_ENGINE@"
+personality = "femboy"

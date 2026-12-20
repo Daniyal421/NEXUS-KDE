@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "NEXUS" }],
+        "Category": "Utilities",
+        "Description": "Your local, voice-native AI companion: chat, voice and approvals in the panel",
+        "Icon": "dialog-messages",
+        "Id": "org.nexus.assistant",
+        "License": "MIT",
+        "Name": "NEXUS",
+        "Version": "1.0.0",
+        "Website": "https://github.com/Daniyal421/NEXUS-KDE"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
