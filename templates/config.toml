@@ -11,7 +11,7 @@ location = "@LOCATION@"      # for weather; empty = NEXUS asks
 home_assistant_url = "@HASS_URL@"
 
 [general]
-personality = "default"
+personality = "lively"
 
 [voice]
 # set true if you often have a blocked nose (m sounds like b, n like d): NEXUS undoes that
@@ -31,6 +31,7 @@ model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
 current = "normal"
 
 [modes.normal]
+personality = "lively"           # bright and expressive; "guy" = laid-back, "default" = plain
 engine = "kokoro"
 kokoro_voice = "af_heart"
 
