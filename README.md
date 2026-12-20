@@ -18,6 +18,13 @@ proper part of the desktop:
   virtual desktops ("put Kate on desktop 2", "close Konsole"), take screenshots with
   Spectacle to answer "what's on my screen?", and silence notifications for Do Not Disturb.
 - Optionally, **typing and clicking** for you through ydotool.
+- **Welcome back after the lock screen**: when you unlock (Plasma locks after 5 minutes away
+  by default, not while a video plays), NEXUS says how long you were gone, what came in and
+  what you were doing before you left. "Lock my computer" works by voice too.
+- **Natural voices**: normal mode speaks with Kokoro's "af_heart", fully offline; cute mode
+  uses ElevenLabs if you give it a key. If you often have a blocked nose, set
+  `blocked_nose = true` under `[voice]` in `~/.config/nexus/config.toml` and NEXUS undoes the
+  m→b, n→d it causes ("lock by cobputer").
 
 It's the same NEXUS as the Hyprland edition: one codebase, so new features arrive on KDE too.
 

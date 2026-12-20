@@ -13,8 +13,13 @@ home_assistant_url = "@HASS_URL@"
 [general]
 personality = "default"
 
+[voice]
+# set true if you often have a blocked nose (m sounds like b, n like d): NEXUS undoes that
+blocked_nose = false
+
 [voice.tts]
-engine = "kitten"
+engine = "kokoro"            # natural local voice; normal mode below uses the same
+kokoro_voice = "af_heart"
 local_fallback = "kitten"
 elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"
 
@@ -24,6 +29,10 @@ model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
 
 [modes]
 current = "normal"
+
+[modes.normal]
+engine = "kokoro"
+kokoro_voice = "af_heart"
 
 [modes.cute]
 engine = "@CUTE_ENGINE@"
