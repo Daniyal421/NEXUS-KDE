@@ -11,17 +11,17 @@ location = "@LOCATION@"      # for weather; empty = NEXUS asks
 home_assistant_url = "@HASS_URL@"
 
 [general]
-personality = "lively"
+personality = "sophisticated"
 
 [voice]
 # set true if you often have a blocked nose (m sounds like b, n like d): NEXUS undoes that
 blocked_nose = false
 
 [voice.tts]
-engine = "kokoro"            # natural local voice; normal mode below uses the same
+engine = "@NORMAL_ENGINE@"   # ElevenLabs if you gave a key, else Kokoro (natural, local)
 kokoro_voice = "af_heart"
-local_fallback = "kitten"
-elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"
+local_fallback = "kokoro"    # when ElevenLabs is offline or out of credits
+elevenlabs_voice_id = "onwK4e9ZLuTAKqWW03F9"
 
 [voice.stt]
 executable = "~/whisper.cpp/@WHISPER_BUILD@/bin/whisper-cli"
@@ -31,10 +31,13 @@ model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
 current = "normal"
 
 [modes.normal]
-personality = "lively"           # bright and expressive; "guy" = laid-back, "default" = plain
-engine = "kokoro"
+# a refined British AI butler who calls you Sir ("lively", "guy", "default" are the others)
+personality = "sophisticated"
+engine = "@NORMAL_ENGINE@"
+elevenlabs_voice_id = "onwK4e9ZLuTAKqWW03F9"   # Daniel, an ElevenLabs stock voice
 kokoro_voice = "af_heart"
 
 [modes.cute]
 engine = "@CUTE_ENGINE@"
+elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"
 personality = "femboy"

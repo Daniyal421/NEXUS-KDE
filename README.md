@@ -21,9 +21,9 @@ proper part of the desktop:
 - **Welcome back after the lock screen**: when you unlock (Plasma locks after 5 minutes away
   by default, not while a video plays), NEXUS says how long you were gone, what came in and
   what you were doing before you left. "Lock my computer" works by voice too.
-- **Two characters**: normal mode is lively and expressive (it reacts differently each time)
-  and speaks with Kokoro's "af_heart", fully offline; cute mode
-  uses ElevenLabs if you give it a key. If you often have a blocked nose, set
+- **Two characters**: normal mode is a refined, dry-witted British AI butler who calls you
+  "Sir"; cute mode is a shy, playful femboy. With an ElevenLabs key both speak through
+  ElevenLabs (normal: the "Daniel" voice); without one, natural local voices (Kokoro). If you often have a blocked nose, set
   `blocked_nose = true` under `[voice]` in `~/.config/nexus/config.toml` and NEXUS undoes the
   m→b, n→d it causes ("lock by cobputer").
 
