@@ -83,8 +83,8 @@ cd ~/NEXUS-KDE && git pull && ./install.sh
 
 This updates NEXUS and the widget and skips what's already downloaded. Your settings stay as
 they are, except what it asks about: the ElevenLabs voice ID for each mode (press Enter to
-keep the one you have) and, once, whether normal mode should become the butler. It saves a
-backup of your config first.
+keep the one you have). Normal mode becomes the butler personality if it isn't already. It
+saves a backup of your config first.
 
 ## Using it
 

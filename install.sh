@@ -169,8 +169,9 @@ questions() {
         ask ELEVENLABS_VOICE_ID "ElevenLabs voice ID for cute mode:" "${ELEVENLABS_VOICE_ID:-${cur_cute:-StRtb6ay6TdEQrtx5ufA}}"
         ask NORMAL_VOICE_ID "ElevenLabs voice ID for normal mode (Daniel = onwK4e9ZLuTAKqWW03F9):" "${NORMAL_VOICE_ID:-${cur_normal:-onwK4e9ZLuTAKqWW03F9}}"
     fi
+    # normal mode's personality is now the butler; an older config gets it on update
     if [[ -f "$HOME/.config/nexus/config.toml" && "$(cfg_get modes.normal.personality)" != sophisticated ]]; then
-        ask_yn WANT_BUTLER "Make normal mode a refined British AI butler who calls you Sir?" y
+        WANT_BUTLER=y
     fi
     ask_secret NEXUS_CALENDAR_URL "Private iCal URL of your calendar"
     ask NEXUS_HASS_URL "Home Assistant URL (empty = none):" "${NEXUS_HASS_URL:-}"
