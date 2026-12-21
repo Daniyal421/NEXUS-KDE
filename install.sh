@@ -58,6 +58,18 @@ ask() {  # ask <var> <question> <default>
     read -r -p "   $q ${def:+[$def] }" ans || true
     printf -v "$__var" '%s' "${ans:-$def}"
 }
+cfg_get() {  # cfg_get <dotted.key>: a value from the existing NEXUS config, or nothing
+    python3 - "$HOME/.config/nexus/config.toml" "$1" 2>/dev/null <<'PY' || true
+import sys, tomllib
+try:
+    d = tomllib.load(open(sys.argv[1], "rb"))
+    for k in sys.argv[2].split("."):
+        d = d[k]
+    print(d if isinstance(d, str) else "")
+except Exception:
+    pass
+PY
+}
 ask_yn() {  # ask_yn <var> <question> <y|n>
     local __var="$1" q="$2" def="$3" ans hint
     [[ "$def" == y ]] && hint="Y/n" || hint="y/N"
@@ -143,9 +155,22 @@ questions() {
     echo
     echo "   ${c_dim}Keys are stored only in ~/.config/nexus (readable by you alone), never in logs.${c_off}"
     ask NEXUS_CITY "Your city, for weather (e.g. London, UK; empty = ask later):" "${NEXUS_CITY:-}"
+    if [[ -s "$HOME/.config/nexus/secrets/elevenlabs.key" ]]; then
+        echo "   ${c_dim}An ElevenLabs key is already saved; press Enter to keep it.${c_off}"
+        HAVE_KEY=y
+    fi
     ask_secret ELEVENLABS_API_KEY "ElevenLabs API key (optional cloud voices for both modes; without it local voices are used)"
-    if [[ -n "${ELEVENLABS_API_KEY:-}" ]]; then
-        ask ELEVENLABS_VOICE_ID "ElevenLabs voice ID for cute mode (normal mode uses Daniel):" "${ELEVENLABS_VOICE_ID:-StRtb6ay6TdEQrtx5ufA}"
+    [[ -n "${ELEVENLABS_API_KEY:-}" ]] && HAVE_KEY=y
+    if [[ "${HAVE_KEY:-n}" == y ]]; then
+        # Enter keeps what your config has now (an older config kept cute mode's voice in [voice.tts])
+        local cur_cute cur_normal
+        cur_cute="$(cfg_get modes.cute.elevenlabs_voice_id)"; cur_cute="${cur_cute:-$(cfg_get voice.tts.elevenlabs_voice_id)}"
+        cur_normal="$(cfg_get modes.normal.elevenlabs_voice_id)"
+        ask ELEVENLABS_VOICE_ID "ElevenLabs voice ID for cute mode:" "${ELEVENLABS_VOICE_ID:-${cur_cute:-StRtb6ay6TdEQrtx5ufA}}"
+        ask NORMAL_VOICE_ID "ElevenLabs voice ID for normal mode (Daniel = onwK4e9ZLuTAKqWW03F9):" "${NORMAL_VOICE_ID:-${cur_normal:-onwK4e9ZLuTAKqWW03F9}}"
+    fi
+    if [[ -f "$HOME/.config/nexus/config.toml" && "$(cfg_get modes.normal.personality)" != sophisticated ]]; then
+        ask_yn WANT_BUTLER "Make normal mode a refined British AI butler who calls you Sir?" y
     fi
     ask_secret NEXUS_CALENDAR_URL "Private iCal URL of your calendar"
     ask NEXUS_HASS_URL "Home Assistant URL (empty = none):" "${NEXUS_HASS_URL:-}"
@@ -232,9 +257,10 @@ nexus_setup() {
         engine=elevenlabs normal_engine=elevenlabs
     fi
     if [[ -f "$cfg" ]]; then
-        ok "Kept your existing NEXUS config ($cfg)"
+        config_update "$cfg"
     elif (( ! DRY )); then
         sed -e "s#@LOCATION@#${NEXUS_CITY:-}#" -e "s#@ELEVENLABS_VOICE_ID@#${ELEVENLABS_VOICE_ID:-}#" \
+            -e "s#onwK4e9ZLuTAKqWW03F9#${NORMAL_VOICE_ID:-onwK4e9ZLuTAKqWW03F9}#g" \
             -e "s#@CUTE_ENGINE@#$engine#" -e "s#@NORMAL_ENGINE@#$normal_engine#" -e "s#@WHISPER_BUILD@#$WHISPER_BUILD#g" -e "s#@HASS_URL@#${NEXUS_HASS_URL:-}#" \
             "$REPO/templates/config.toml" > "$cfg"
         chmod 600 "$cfg"
@@ -247,6 +273,44 @@ nexus_setup() {
     run mkdir -p "$HOME/.local/bin"
     run ln -sfn "$NEXUS_DIR/.venv/bin/nexus" "$HOME/.local/bin/nexus"
     ok "NEXUS configured ('nexus' command in ~/.local/bin)"
+}
+
+config_update() {  # config_update <cfg>: your answers into an existing config; the rest is kept
+    local cfg="$1"
+    if [[ "${HAVE_KEY:-n}" != y && "${WANT_BUTLER:-n}" != y ]]; then
+        ok "Kept your existing NEXUS config ($cfg)"; return
+    fi
+    if (( DRY )); then
+        printf '   %s(would set the voices%s in %s)%s\n' "$c_dim" "$([[ ${WANT_BUTLER:-n} == y ]] && echo ' and the butler personality')" "$cfg" "$c_off"
+        return
+    fi
+    cp -p "$cfg" "$cfg.bak-$(date +%Y%m%d-%H%M%S)"
+    if HAVE_KEY="${HAVE_KEY:-n}" WANT_BUTLER="${WANT_BUTLER:-n}" CUTE_ID="${ELEVENLABS_VOICE_ID:-}" NORMAL_ID="${NORMAL_VOICE_ID:-}" \
+        "$NEXUS_DIR/.venv/bin/python" - "$cfg" <<'PY'
+import os, sys, tomllib
+from pathlib import Path
+from nexus.core.config import save_user_settings
+
+cfg = Path(sys.argv[1])
+current = tomllib.load(cfg.open("rb")).get("modes", {}).get("current", "") or "normal"
+cute, normal, upd = os.environ["CUTE_ID"], os.environ["NORMAL_ID"], {}
+if os.environ["HAVE_KEY"] == "y" and cute and normal:
+    upd["modes"] = {"cute": {"engine": "elevenlabs", "elevenlabs_voice_id": cute},
+                    "normal": {"engine": "elevenlabs", "elevenlabs_voice_id": normal}}
+    upd["voice"] = {"tts": {"engine": "elevenlabs", "local_fallback": "kokoro",
+                            "elevenlabs_voice_id": cute if current == "cute" else normal}}
+if os.environ["WANT_BUTLER"] == "y":
+    upd.setdefault("modes", {}).setdefault("normal", {})["personality"] = "sophisticated"
+    if current == "normal":
+        upd["general"] = {"personality": "sophisticated"}
+save_user_settings(upd, cfg)
+PY
+    then
+        chmod 600 "$cfg"
+        ok "Updated your NEXUS config: voices$([[ ${WANT_BUTLER:-n} == y ]] && echo ', butler personality') (backup next to it)"
+    else
+        warn "couldn't update $cfg (left as it was; the backup is next to it)"
+    fi
 }
 
 # ── 4. Plasma integration ────────────────────────────────────────────────

@@ -75,6 +75,17 @@ replies, same features).
 | Calendar iCal URL | `~/.config/nexus/calendar-url` | "What's on today?", reminders |
 | Home Assistant URL + token | `config.toml` + `~/.config/nexus/hass-token` | Smart-home control |
 
+## Updating
+
+```bash
+cd ~/NEXUS-KDE && git pull && ./install.sh
+```
+
+This updates NEXUS and the widget and skips what's already downloaded. Your settings stay as
+they are, except what it asks about: the ElevenLabs voice ID for each mode (press Enter to
+keep the one you have) and, once, whether normal mode should become the butler. It saves a
+backup of your config first.
+
 ## Using it
 
 - **Click the orb** (or Meta+A) to chat. **Middle-click** it, or press Meta+Space, to talk.
