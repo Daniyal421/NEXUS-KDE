@@ -29,6 +29,7 @@ model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
 
 [modes]
 current = "normal"
+cute_enabled = @CUTE_ENABLED@   # false = no cute mode at all
 
 [modes.normal]
 # a refined British AI butler who calls you Sir ("lively", "guy", "default" are the others)

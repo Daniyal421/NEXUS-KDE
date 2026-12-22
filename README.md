@@ -41,8 +41,9 @@ cd NEXUS-KDE
 ./install.sh
 ```
 
-It asks everything first (panel, shortcuts, autostart, typing/clicking, your city, optional
-API keys), then installs on its own. Roughly 10 GB of downloads, mostly the AI models.
+It asks everything first (panel, shortcuts, autostart, typing/clicking, your city, whether
+you want cute mode, an optional ElevenLabs API key and a voice ID for each mode, other
+optional keys), then installs on its own. Roughly 10 GB of downloads, mostly the AI models.
 When it finishes, click the orb in your panel or press **Meta+A**.
 
 ```text
@@ -82,8 +83,8 @@ cd ~/NEXUS-KDE && git pull && ./install.sh
 ```
 
 This updates NEXUS and the widget and skips what's already downloaded. Your settings stay as
-they are, except what it asks about: the ElevenLabs voice ID for each mode (press Enter to
-keep the one you have). Normal mode becomes the butler personality if it isn't already. It
+they are, except what it asks about: whether you want cute mode, and the ElevenLabs voice ID
+for each mode (press Enter to keep what you have). Normal mode becomes the butler personality if it isn't already. It
 saves a backup of your config first.
 
 ## Using it

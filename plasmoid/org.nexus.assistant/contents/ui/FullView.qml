@@ -45,7 +45,7 @@ PlasmaExtras.Representation {
                 }
             }
             PlasmaComponents.ToolButton {
-                visible: full.nexus.connected
+                visible: full.nexus.connected && full.nexus.cuteEnabled
                 icon.name: full.nexus.mode === "cute" ? "face-smile-big" : "face-plain"
                 onClicked: full.nexus.send({ cmd: "mode", name: "toggle" })
                 PlasmaComponents.ToolTip { text: full.nexus.mode === "cute" ? i18n("Cute mode (click for normal)") : i18n("Normal mode (click for cute)") }

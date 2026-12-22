@@ -139,6 +139,7 @@ PlasmoidItem {
         PlasmaCore.Action {
             text: root.nexus.mode === "cute" ? i18n("Switch to normal mode") : i18n("Switch to cute mode")
             icon.name: "face-smile"
+            visible: root.nexus.cuteEnabled
             enabled: root.nexus.connected
             onTriggered: root.nexus.send({ cmd: "mode", name: "toggle" })
         },

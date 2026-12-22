@@ -12,6 +12,7 @@ Item {
     property string state: "idle"
     property string detail: ""
     property string mode: ""
+    property bool cuteEnabled: true   // false: cute mode is switched off in NEXUS settings
     property string model: ""
     property string voice: "off"
     property bool micMuted: false
@@ -82,6 +83,7 @@ Item {
         case "hello":
             connected = true; starting = false
             state = m.state || "idle"; mode = m.mode || ""; model = m.model || ""
+            cuteEnabled = m.cuteEnabled !== false
             voice = m.voice || "off"; micMuted = !!m.micMuted; approval = m.approval || null
             messages.clear(); streaming = ""
             for (const c of (m.conversation || [])) _add(c.role, c.text, "msg", c.time)
