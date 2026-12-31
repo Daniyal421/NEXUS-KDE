@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01 (latest) — Rename it
+
+- **Rename it**: say "call yourself Friday" (or run `nexus --rename Friday --also Fri,Jay`) and the
+  widget's title, tooltip, approval card and hints use the new name right away; it wakes to the new
+  name too. "also answer to Jay" / "stop answering to Jay" manage extra names. Needs NEXUS from
+  2027-01 or later (`git -C ~/NEXUS pull`).
+
 ## 2027-01 (later) — Phone app, Away mode, Phonon
 
 - **Phone tab** in the widget: Away mode switch (and Meta+Alt+A), pairing the NEXUS iPhone app with a

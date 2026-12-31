@@ -14,6 +14,7 @@ Item {
     property string mode: ""
     property bool cuteEnabled: true   // false: cute mode is switched off in NEXUS settings
     property string model: ""
+    property string name: "NEXUS"          // what the assistant is called ("call yourself …")
     property string voice: "off"
     property bool micMuted: false
     property string heard: ""
@@ -107,13 +108,16 @@ Item {
         switch (m.t) {
         case "hello":
             connected = true; starting = false
-            state = m.state || "idle"; mode = m.mode || ""; model = m.model || ""
+            state = m.state || "idle"; mode = m.mode || ""; model = m.model || ""; name = m.name || "NEXUS"
             cuteEnabled = m.cuteEnabled !== false
             voice = m.voice || "off"; micMuted = !!m.micMuted; approval = m.approval || null
             messages.clear(); streaming = ""
             for (const c of (m.conversation || [])) _add(c.role, c.text, "msg", c.time)
             agents = m.agents || []; agentSchedules = m.agentSchedules || []; library = m.library || []
             away = m.away || ({ on: false }); remote = m.remote || ({ enabled: false, running: false, devices: [] })
+            break
+        case "name":
+            name = m.name || "NEXUS"
             break
         case "state": {
             const prev = state

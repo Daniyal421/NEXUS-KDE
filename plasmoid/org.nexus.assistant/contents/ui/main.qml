@@ -12,7 +12,7 @@ PlasmoidItem {
 
     readonly property Bridge nexus: Bridge {}
 
-    toolTipMainText: "NEXUS"
+    toolTipMainText: nexus.name
     toolTipSubText: nexus.approval ? i18n("Waiting for your approval") : nexus.stateText
     Plasmoid.status: nexus.approval ? PlasmaCore.Types.NeedsAttentionStatus
                    : nexus.busy ? PlasmaCore.Types.ActiveStatus

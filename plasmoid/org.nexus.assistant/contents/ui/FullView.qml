@@ -34,7 +34,7 @@ PlasmaExtras.Representation {
                 spacing: 0
                 PlasmaExtras.Heading {
                     level: 4
-                    text: "NEXUS"
+                    text: full.nexus.name.toUpperCase()
                 }
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
@@ -54,7 +54,7 @@ PlasmaExtras.Representation {
                 visible: full.nexus.connected
                 icon.name: full.nexus.state === "listening" ? "media-playback-stop" : "audio-input-microphone"
                 onClicked: full.nexus.send({ cmd: full.nexus.state === "listening" ? "cancel" : "activate" })
-                PlasmaComponents.ToolTip { text: full.nexus.state === "listening" ? i18n("Stop listening") : i18n("Talk to NEXUS") }
+                PlasmaComponents.ToolTip { text: full.nexus.state === "listening" ? i18n("Stop listening") : i18n("Talk to %1", full.nexus.name) }
             }
             PlasmaComponents.ToolButton {
                 visible: full.nexus.connected
@@ -147,6 +147,7 @@ PlasmaExtras.Representation {
         }  // StackLayout
 
         ApprovalCard {
+            assistant: full.nexus.name
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.smallSpacing
             Layout.rightMargin: Kirigami.Units.smallSpacing
@@ -161,7 +162,7 @@ PlasmaExtras.Representation {
             PlasmaComponents.TextField {
                 id: input
                 Layout.fillWidth: true
-                placeholderText: i18n("Ask NEXUS…")
+                placeholderText: i18n("Ask %1…", full.nexus.name)
                 onAccepted: send()
                 function send() {
                     full.nexus.submit(text)

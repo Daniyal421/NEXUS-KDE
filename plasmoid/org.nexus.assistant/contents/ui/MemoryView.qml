@@ -37,7 +37,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.leftMargin: Kirigami.Units.smallSpacing
         Layout.rightMargin: Kirigami.Units.smallSpacing
-        placeholderText: view.section === 0 ? i18n("Search names, tags and contents") : i18n("Search what NEXUS remembers")
+        placeholderText: view.section === 0 ? i18n("Search names, tags and contents") : i18n("Search what %1 remembers", view.nexus.name)
         onTextChanged: { view.query = text.trim(); searchTimer.restart() }
         Timer { id: searchTimer; interval: 300; onTriggered: view.search() }
     }
@@ -144,7 +144,7 @@ ColumnLayout {
                 iconName: view.section === 0 ? "folder-documents" : "brain"
                 text: view.query !== "" ? i18n("Nothing matches") : view.section === 0 ? i18n("Nothing here yet") : i18n("Nothing remembered yet")
                 explanation: view.section === 0 && view.query === ""
-                             ? i18n("Add notes, manuals, timetables or screenshots and ask about them in chat. NEXUS uses only the parts that match and says which items it used.") : ""
+                             ? i18n("Add notes, manuals, timetables or screenshots and ask about them in chat. %1 uses only the parts that match and says which items it used.", view.nexus.name) : ""
             }
 
             delegate: view.section === 0 ? itemDelegate : factDelegate

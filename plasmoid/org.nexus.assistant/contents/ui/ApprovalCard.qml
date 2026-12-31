@@ -8,6 +8,7 @@ import org.kde.kirigami as Kirigami
 Rectangle {
     id: card
     property var request: null
+    property string assistant: "NEXUS"
     signal answered(bool approved)
 
     // level: 0 read-only, 1 reversible, 2 sensitive, 3 destructive / privileged / sends data out
@@ -36,7 +37,7 @@ Rectangle {
             }
             PlasmaComponents.Label {
                 Layout.fillWidth: true
-                text: i18n("NEXUS wants to:")
+                text: i18n("%1 wants to:", card.assistant)
                 font.bold: true
             }
         }

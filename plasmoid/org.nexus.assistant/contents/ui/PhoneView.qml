@@ -45,7 +45,7 @@ QQC2.ScrollView {
                             Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.75
                             text: view.away.on
                                   ? i18n("On since %1", new Date(view.away.since).toTimeString().slice(0, 5)) + (view.away.agentsRunning ? " · " + i18np("1 agent working", "%1 agents working", view.away.agentsRunning) : "")
-                                  : i18n("Minimum power. NEXUS and agents keep running for your phone. Unlock to come back.")
+                                  : i18n("Minimum power. %1 and agents keep running for your phone. Unlock to come back.", view.nexus.name)
                         }
                     }
                     PlasmaComponents.Switch { checked: view.away.on; onToggled: view.nexus.send({ cmd: "away", on: checked }) }
