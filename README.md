@@ -97,6 +97,17 @@ saves a backup of your config first.
 - Highlight text anywhere and press **Meta+X**: NEXUS explains it (passwords and keys are
   detected and never sent to the model).
 - Shortcuts can be changed in **System Settings → Keyboard → Shortcuts** (look for "NEXUS").
+- **Agents tab**: give NEXUS a goal ("find three budget mechanical keyboards and save a
+  comparison to my notes") and it plans and works through it in the background with its tools.
+  The plan, every action and its result show live; Pause, Resume and Stop are right there.
+  Deleting files, sending messages, spending money, installing software, entering passwords and
+  changing system settings always ask first. Scheduled goals ("every weekday at 9, have the
+  agent …") are listed with a remove button; only you can create them.
+- **Memory tab**: drop files on it or click to choose (PDF, DOCX, TXT, MD, CSV, XLSX, images), or
+  type a note. Everything is kept and indexed on your computer; when you ask something, NEXUS
+  uses only the passages that match and says which items it used. Search, rename, tag, switch
+  an item off, view its text or delete it (deleting removes its index too). The *Remembered
+  facts* tab lists what NEXUS has learned about you, with pin and delete.
 
 ## How it fits together
 
