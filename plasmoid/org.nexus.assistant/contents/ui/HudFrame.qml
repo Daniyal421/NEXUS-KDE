@@ -1,119 +1,53 @@
 import QtQuick
-import QtQuick.Shapes
 
-// A HUD panel: dark translucent body, hairline rim, bright corner brackets, a spaced header.
+// A HUD panel: a quiet translucent surface with a hairline border and an optional title row.
 Item {
-    required property HudStyle hs
     id: frame
+    required property HudStyle hs
 
     property string title: ""
-    property string tag: ""                 // small label at the right end of the header
-    property color line: hs.hudLine
-    property bool pulse: false              // brackets breathe (attention)
-    property int pad: 12
+    property string tag: ""                 // secondary text at the right of the title row
+    property color line: hs.hudBorder
+    property int pad: 16
     default property alias content: body.data
-    readonly property int headerH: title !== "" ? 30 : 0
+    readonly property int headerH: title !== "" ? 34 : 0
 
     Rectangle {
         anchors.fill: parent
-        color: hs.hudPanel
+        radius: frame.hs.rL
+        color: frame.hs.hudPanel
         border.width: 1
-        border.color: hs.alpha(frame.line, 0.22)
-    }
-
-    Shape {
-        id: brackets
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        opacity: frame.pulse ? 0.55 + 0.45 * Math.abs(Math.sin(pulseClock.t)) : 1
-        readonly property real k: 14
-        ShapePath {
-            strokeColor: frame.line
-            strokeWidth: 2
-            fillColor: "transparent"
-            capStyle: ShapePath.FlatCap
-            joinStyle: ShapePath.MiterJoin
-            startX: 0; startY: brackets.k
-            PathLine { x: 0; y: 0 }
-            PathLine { x: brackets.k; y: 0 }
-            PathMove { x: frame.width - brackets.k; y: 0 }
-            PathLine { x: frame.width; y: 0 }
-            PathLine { x: frame.width; y: brackets.k }
-            PathMove { x: frame.width; y: frame.height - brackets.k }
-            PathLine { x: frame.width; y: frame.height }
-            PathLine { x: frame.width - brackets.k; y: frame.height }
-            PathMove { x: brackets.k; y: frame.height }
-            PathLine { x: 0; y: frame.height }
-            PathLine { x: 0; y: frame.height - brackets.k }
-        }
-    }
-    QtObject {
-        id: pulseClock
-        property real t: 0
-        NumberAnimation on t { running: frame.pulse && frame.visible; from: 0; to: Math.PI; duration: 1400; loops: Animation.Infinite }
+        border.color: frame.line
     }
 
     Item {
         visible: frame.title !== ""
         x: frame.pad
+        y: 12
         width: parent.width - frame.pad * 2
-        height: frame.headerH
-
-        Rectangle {
-            id: pip
-            width: 6; height: 6
-            color: frame.line
+        height: frame.headerH - 12
+        Text {
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
+            text: frame.title
+            color: frame.hs.textPrimary
+            font.family: frame.hs.font; font.pixelSize: 13; font.weight: Font.DemiBold
         }
         Text {
-            anchors.left: pip.right
-            anchors.leftMargin: 9
-            anchors.verticalCenter: parent.verticalCenter
-            text: frame.title.toUpperCase()
-            color: hs.hudText
-            font.family: hs.font
-            font.pixelSize: 11
-            font.weight: Font.Bold
-            font.letterSpacing: hs.wide
-        }
-        Row {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
-            Text {
-                text: frame.tag
-                color: hs.hudDim
-                font.family: hs.font
-                font.pixelSize: 10
-                font.letterSpacing: 1.6
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Repeater {
-                model: 3
-                Rectangle {
-                    required property int index
-                    width: 3; height: 8
-                    color: hs.alpha(frame.line, 0.35 + index * 0.25)
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-        }
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: hs.alpha(frame.line, 0.6) }
-                GradientStop { position: 1; color: hs.alpha(frame.line, 0.04) }
-            }
+            text: frame.tag
+            color: frame.hs.textTertiary
+            font.family: frame.hs.font; font.pixelSize: 12
+            font.features: { "tnum": 1 }
         }
     }
 
     Item {
         id: body
-        anchors.fill: parent
-        anchors.margins: frame.pad
-        anchors.topMargin: frame.headerH + 8
+        x: frame.pad
+        y: frame.headerH + (frame.title !== "" ? 8 : frame.pad)
+        width: parent.width - frame.pad * 2
+        height: parent.height - y - frame.pad
     }
 }

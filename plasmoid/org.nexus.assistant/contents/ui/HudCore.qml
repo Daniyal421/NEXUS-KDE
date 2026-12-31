@@ -1,4 +1,4 @@
-// The middle of the HUD: the core, what NEXUS is doing, the start-up readout and (when the HUD
+// The middle of the HUD: the core, what NEXUS is doing, a greeting at start-up and (when the HUD
 // takes clicks) the controls. Used by the fullscreen HUD and by the see-through wake-word overlay.
 import QtQuick
 
@@ -25,84 +25,68 @@ Item {
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: reactor.bottom
-        anchors.topMargin: 14
-        width: Math.min(hc.width, 760)
-        spacing: 10
+        anchors.topMargin: 36
+        width: Math.min(hc.width * 0.86, 620)
+        spacing: 14
         opacity: hc.boot
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: hc.booting ? "SYSTEMS ONLINE"
-                : ({ idle: "STANDING BY", listening: "LISTENING", thinking: "PROCESSING", speaking: "SPEAKING",
-                     approval: "AWAITING AUTHORISATION", error: "FAULT", offline: "OFFLINE" })[reactor.st]
-            color: reactor.tint
-            font.family: hc.hs.font; font.pixelSize: 20; font.weight: Font.Bold; font.letterSpacing: hc.hs.wide * 2.2
+            readonly property int hour: new Date().getHours()
+            text: hc.booting ? (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening")
+                : ({ idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking",
+                     approval: "Needs your approval", error: "Something went wrong", offline: "Not running" })[reactor.st]
+            color: reactor.st === "approval" ? hc.hs.amber : reactor.st === "error" ? hc.hs.red : hc.hs.textPrimary
+            font.family: hc.hs.font; font.pixelSize: 20; font.weight: Font.Medium
         }
         Text {                                   // what was heard, the live step, or the reply as it streams
-            visible: !hc.booting
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             maximumLineCount: 3
             elide: Text.ElideRight
-            readonly property string caption: hc.nx.listening && hc.nx.heard !== "" ? "\u201C" + hc.nx.heard + "\u201D"
+            readonly property string caption: hc.booting ? hc.nx.name + " is ready. Say \u201C" + hc.nx.name.toLowerCase() + "\u201D or press Meta+A."
+                : hc.nx.approval !== null ? "Allow or deny it in the panel, or just say yes or no."
+                : hc.nx.listening && hc.nx.heard !== "" ? "\u201C" + hc.nx.heard + "\u201D"
                 : hc.nx.streaming !== "" ? hc.nx.streaming
-                : hc.nx.working ? (hc.nx.detail || "Working\u2026")
+                : hc.nx.working ? (hc.nx.detail || "Working on it\u2026")
                 : hc.nx.caption !== "" ? hc.nx.caption
-                : hc.nx.connected ? "Say \u201C" + hc.nx.name.toLowerCase() + "\u201D or type"
+                : hc.nx.connected ? "Say \u201C" + hc.nx.name.toLowerCase() + "\u201D or type a message."
                 : "NEXUS isn\u2019t running"
-            text: caption.length > 220 ? "\u2026" + caption.slice(caption.length - 220) : caption
+            text: caption.length > 240 ? "\u2026" + caption.slice(caption.length - 240) : caption
             textFormat: Text.PlainText
-            color: hc.hs.hudText
-            opacity: 0.86
-            font.family: hc.hs.font; font.pixelSize: 14
-            lineHeight: 1.25
+            color: hc.hs.textSecondary
+            font.family: hc.hs.font; font.pixelSize: 15
+            lineHeight: 1.3
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 10
+            spacing: 12
+            topPadding: 6
             visible: hc.interactive && !hc.booting
             HudButton {
                 hs: hc.hs
-                label: hc.nx.voice !== "off" ? "MIC ON" : "MIC OFF"
+                iconName: hc.nx.voice !== "off" ? "audio-input-microphone-symbolic" : "microphone-sensitivity-muted-symbolic"
+                tip: hc.nx.voice !== "off" ? "Microphone on" : "Microphone off"
                 lit: hc.nx.voice !== "off"
                 onClicked: hc.nx.send({ cmd: "voice", enabled: hc.nx.voice === "off" })
             }
-            HudButton { hs: hc.hs; label: "TALK"; onClicked: hc.nx.send({ cmd: "activate" }) }
+            HudButton { hs: hc.hs; iconName: "dialog-messages-symbolic"; tip: "Talk now"; onClicked: hc.nx.send({ cmd: "activate" }) }
             HudButton {
                 hs: hc.hs
                 visible: hc.nx.busy
-                label: "STOP"; danger: true
+                iconName: "media-playback-stop-symbolic"; tip: "Stop"; danger: true
                 onClicked: hc.nx.send({ cmd: "cancel" })
             }
             HudButton {
                 hs: hc.hs
                 visible: hc.nx.cuteEnabled
-                label: (hc.nx.mode || "normal").toUpperCase()
+                iconName: "emblem-favorite-symbolic"
+                tip: (hc.nx.mode || "normal") === "cute" ? "Cute mode" : "Normal mode"
+                lit: hc.nx.mode === "cute"
                 onClicked: hc.nx.send({ cmd: "mode", name: "toggle" })
             }
-            HudButton { hs: hc.hs; label: "NEW"; onClicked: hc.nx.send({ cmd: "new" }) }
-        }
-
-        Column {                                 // the start-up readout
-            visible: hc.booting
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 5
-            Repeater {
-                model: [["CORE", "ONLINE"], ["VOICE", hc.nx.voice !== "off" ? "LISTENING" : "STANDBY"],
-                        ["MODEL", (hc.nx.model || "--").toUpperCase()], ["MEMORY", (hc.nx.library || []).length + " ITEMS"],
-                        ["AGENTS", (hc.nx.agents || []).filter(a => a.state === "running").length + " ACTIVE"],
-                        ["LINK", hc.nx.remote && hc.nx.remote.running ? "TAILNET" : "LOCAL"]]
-                Text {
-                    required property var modelData
-                    required property int index
-                    opacity: hc.boot > index / 7 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
-                    text: (modelData[0] + " ").padEnd(14, ".") + " " + modelData[1]
-                    color: index === 0 ? hc.hs.accent : hc.hs.hudText
-                    font.family: hc.hs.font; font.pixelSize: 12; font.letterSpacing: 1.5
-                }
-            }
+            HudButton { hs: hc.hs; iconName: "list-add-symbolic"; tip: "New conversation"; onClicked: hc.nx.send({ cmd: "new" }) }
         }
     }
 }

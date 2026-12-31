@@ -79,7 +79,7 @@ PlasmaComponents.ScrollView {
                 text: view.current ? view.current.goal : ""
             }
             PlasmaComponents.Label {
-                text: view.current ? view.current.state.toUpperCase() + (view.current.model ? "  ·  " + view.current.model : "") : ""
+                text: view.current ? view.current.state.charAt(0).toUpperCase() + view.current.state.slice(1) + (view.current.model ? "  ·  " + view.current.model : "") : ""
                 color: view.current ? view.stateColor(view.current.state) : Kirigami.Theme.textColor
                 font.bold: true
                 font.pointSize: Kirigami.Theme.smallFont.pointSize

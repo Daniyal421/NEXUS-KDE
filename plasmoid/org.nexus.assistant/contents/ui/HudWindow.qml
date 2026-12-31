@@ -20,27 +20,31 @@ Window {
     property date now: new Date()
     Timer { interval: 1000; running: win.visible; repeat: true; triggeredOnStart: true; onTriggered: win.now = new Date() }
     function pad2(n) { return n < 10 ? "0" + n : "" + n }
+    function uptime(s) {
+        if (!s) return ""
+        const h = Math.floor(s / 3600), mi = Math.floor((s % 3600) / 60)
+        return "up " + (h > 0 ? h + " h " + mi + " min" : mi + " min")
+    }
 
     Item {
         id: root
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: win.closeRequested()
-        readonly property real m: Math.max(18, width * 0.0146)
-        readonly property real colW: Math.min(560, (width - m * 2) * 0.27)
+        readonly property real m: Math.max(24, width * 0.02)
+        readonly property real colW: Math.min(480, (width - m * 2) * 0.26)
 
-        // ── backdrop ──────────────────────────────────────────────────────
+        // ── backdrop: dark glass with a faint light behind the core ──────────
         Rectangle { anchors.fill: parent; color: win.hs.hudBg }
         Shape {
             anchors.fill: parent
             ShapePath {
                 strokeColor: "transparent"
                 fillGradient: RadialGradient {
-                    centerX: root.width / 2; centerY: root.height * 0.46; centerRadius: root.width * 0.62
+                    centerX: root.width / 2; centerY: core.y + core.coreSize / 2; centerRadius: root.height * 0.6
                     focalX: centerX; focalY: centerY
-                    GradientStop { position: 0; color: win.hs.alpha(win.hs.accent, 0.10) }
-                    GradientStop { position: 0.55; color: win.hs.alpha(win.hs.accent, 0.025) }
-                    GradientStop { position: 1; color: "#80000000" }
+                    GradientStop { position: 0; color: win.hs.alpha(core.reactor.tint, 0.07) }
+                    GradientStop { position: 1; color: "transparent" }
                 }
                 startX: 0; startY: 0
                 PathLine { x: root.width; y: 0 }
@@ -49,105 +53,83 @@ Window {
                 PathLine { x: 0; y: 0 }
             }
         }
-        Canvas {
-            anchors.fill: parent
-            property color c: win.hs.accent
-            onCChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d")
-                ctx.reset()
-                ctx.fillStyle = Qt.rgba(c.r, c.g, c.b, 0.10)
-                for (let x = 16; x < width; x += 32)
-                    for (let y = 16; y < height; y += 32)
-                        ctx.fillRect(x, y, 1.2, 1.2)
-                ctx.fillStyle = "rgba(255,255,255,0.018)"
-                for (let y = 0; y < height; y += 3) ctx.fillRect(0, y, width, 1)
-            }
-        }
 
         // ── top bar ───────────────────────────────────────────────────────
         Item {
             id: topbar
-            x: root.m; y: root.m * 0.8
+            x: root.m; y: root.m * 0.75
             width: root.width - root.m * 2
-            height: 66
+            height: 56
             Column {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: 2
                 Row {
-                    spacing: 10
-                    Rectangle { width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter; color: win.nx.connected ? win.hs.green : win.hs.red }
+                    spacing: 8
+                    Rectangle { width: 7; height: 7; radius: 3.5; anchors.verticalCenter: parent.verticalCenter; color: win.nx.connected ? win.hs.green : win.hs.textTertiary }
                     Text {
-                        text: win.nx.name.toUpperCase() + "  //  " + (win.nx.connected ? "ONLINE" : "OFFLINE")
-                        color: win.hs.hudText
-                        font.family: win.hs.font; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: win.hs.wide
+                        text: win.nx.name
+                        color: win.hs.textPrimary
+                        font.family: win.hs.font; font.pixelSize: 16; font.weight: Font.DemiBold
                     }
                 }
                 Text {
-                    text: "MODEL " + (win.nx.model || "--").toUpperCase() + "   ·   VOICE " + win.nx.voice.toUpperCase()
-                          + "   ·   MODE " + (win.nx.mode || "normal").toUpperCase()
-                    color: win.hs.hudDim
-                    font.family: win.hs.font; font.pixelSize: 10; font.letterSpacing: 1.6
+                    text: [win.nx.model || "", win.nx.voice !== "off" ? "voice on" : "voice off",
+                           win.nx.mode && win.nx.mode !== "normal" ? win.nx.mode + " mode" : ""].filter(x => x).join("  ·  ")
+                    color: win.hs.textTertiary
+                    font.family: win.hs.font; font.pixelSize: 12
                 }
             }
-            Column {
-                anchors.centerIn: parent
-                spacing: 2
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: win.pad2(win.now.getHours()) + ":" + win.pad2(win.now.getMinutes())
-                    color: win.hs.hudText
-                    font.family: win.hs.font; font.pixelSize: 38; font.weight: Font.Light
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(win.now, "dddd d MMMM yyyy").toUpperCase()
-                    color: win.hs.hudDim
-                    font.family: win.hs.font; font.pixelSize: 10; font.letterSpacing: win.hs.wide
-                }
-            }
-            HudButton {
-                hs: win.hs
+            Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                label: "✕  ESC"
-                onClicked: win.closeRequested()
-            }
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width; height: 1
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: win.hs.alpha(win.hs.accent, 0.04) }
-                    GradientStop { position: 0.5; color: win.hs.alpha(win.hs.accent, 0.55) }
-                    GradientStop { position: 1; color: win.hs.alpha(win.hs.accent, 0.04) }
+                spacing: 20
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        anchors.right: parent.right
+                        text: win.pad2(win.now.getHours()) + ":" + win.pad2(win.now.getMinutes())
+                        color: win.hs.textPrimary
+                        font.family: win.hs.font; font.pixelSize: 26; font.weight: Font.Light
+                        font.features: { "tnum": 1 }
+                    }
+                    Text {
+                        anchors.right: parent.right
+                        text: Qt.formatDate(win.now, "dddd, d MMMM")
+                        color: win.hs.textTertiary
+                        font.family: win.hs.font; font.pixelSize: 12
+                    }
+                }
+                HudButton {
+                    hs: win.hs
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "window-close-symbolic"
+                    tip: "Close (Esc)"
+                    onClicked: win.closeRequested()
                 }
             }
         }
 
-        // ── left: systems + voice ─────────────────────────────────────────
+        // ── left: system + agents ─────────────────────────────────────────
         ColumnLayout {
             id: leftCol
             x: root.m
-            y: topbar.y + topbar.height + root.m * 0.8
+            y: topbar.y + topbar.height + root.m * 0.6
             width: root.colW
             height: root.height - y - root.m
-            spacing: root.m * 0.7
+            spacing: 16
             HudFrame {
                 hs: win.hs
-                title: "Systems"
-                tag: win.nx.sys.uptime_s ? "UP " + Math.floor(win.nx.sys.uptime_s / 3600) + "H" : ""
+                title: "System"
+                tag: win.uptime(win.nx.sys.uptime_s)
                 Layout.fillWidth: true
-                Layout.preferredHeight: 214
-                HudSystems { anchors.fill: parent; hs: win.hs; sys: win.nx.sys || ({}) }
+                Layout.preferredHeight: headerH + 8 + sysView.preferredHeight + 16
+                HudSystems { id: sysView; anchors.fill: parent; hs: win.hs; sys: win.nx.sys || ({}) }
             }
             HudFrame {
                 hs: win.hs
                 title: "Agents"
-                tag: (win.nx.agents || []).filter(a => a.state === "running").length + " ACTIVE"
+                tag: { const n = (win.nx.agents || []).filter(a => a.state === "running").length; return n ? n + " running" : "" }
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 AgentsView { anchors.fill: parent; nexus: win.nx }
@@ -162,20 +144,21 @@ Window {
             y: leftCol.y
             width: root.colW
             height: leftCol.height
-            title: "Comms"
-            tag: win.nx.messages.count + " MSG"
+            pad: 12
+            line: win.nx.approval !== null ? win.hs.alpha(win.hs.amber, 0.45) : win.hs.hudBorder
             FullView { id: panel; anchors.fill: parent; nexus: win.nx }
         }
 
         // ── centre: the core ──────────────────────────────────────────────
         HudCore {
+            id: core
             hs: win.hs
             nx: win.nx
             x: leftCol.x + root.colW + root.m
             width: rightCol.x - x - root.m
-            y: leftCol.y + Math.max(0, leftCol.height * 0.06)
+            y: leftCol.y + Math.max(0, leftCol.height * 0.38 - coreSize / 2)
             height: leftCol.height
-            coreSize: Math.min(width * 0.92, height * 0.6)
+            coreSize: Math.min(width * 0.7, height * 0.5, 460)
         }
     }
 }

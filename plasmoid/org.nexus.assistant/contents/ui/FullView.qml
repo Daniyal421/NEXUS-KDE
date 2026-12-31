@@ -34,7 +34,7 @@ PlasmaExtras.Representation {
                 spacing: 0
                 PlasmaExtras.Heading {
                     level: 4
-                    text: full.nexus.name.toUpperCase()
+                    text: full.nexus.name
                 }
                 PlasmaComponents.Label {
                     Layout.fillWidth: true

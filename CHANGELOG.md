@@ -2,14 +2,17 @@
 
 ## 2027-01 (latest) — The HUD
 
-- **Meta+A opens a fullscreen HUD**: an animated core that reacts to NEXUS's voice and yours, live
-  CPU / GPU / RAM / battery gauges with network and load, agents on the left and the chat, memory
+- **Meta+A opens a fullscreen HUD**: a quiet core that reacts to NEXUS's voice and yours, live
+  processor / memory / graphics / battery meters with network and load, agents on the left and the chat, memory
   and phone on the right. Esc, ✕ or switching away closes it. It uses KDE's accent colour, so with
   *Accent colour from wallpaper* on it matches your wallpaper. Clicking the orb still opens the
   popup; turn the HUD off in the widget's settings to have Meta+A open the popup again.
 - **The wake word floats the core over the screen**, see-through: it never takes clicks or the
   keyboard, shows what you said and the reply, and fades a few seconds later.
-- **Start-up sequence** when NEXUS comes online, and **short sound effects** (open, listen, done,
+- **Designed to sit with Plasma**, not shout: your desktop font with tabular figures, sentence
+  case, rounded translucent panels, thin meters and Breeze icons. No brackets, scanlines or
+  made-up readouts; the core is a hairline ring, one slow arc and a voice ring.
+- **A greeting** when NEXUS comes online, and **short sound effects** (open, listen, done,
   error). Switch either off, or the wake-word HUD, in NEXUS (`[ui] hud_on_wake / hud_boot /
   hud_sounds`, or Settings → HUD on Hyprland).
 - Everything is original artwork and sound. Needs NEXUS from 2027-01 or later (`git -C ~/NEXUS pull`).
