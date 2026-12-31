@@ -1,6 +1,20 @@
 # Changelog
 
-## 2027-01 (latest) — Rename it
+## 2027-01 (latest) — The HUD
+
+- **Meta+A opens a fullscreen HUD**: an animated core that reacts to NEXUS's voice and yours, live
+  CPU / GPU / RAM / battery gauges with network and load, agents on the left and the chat, memory
+  and phone on the right. Esc, ✕ or switching away closes it. It uses KDE's accent colour, so with
+  *Accent colour from wallpaper* on it matches your wallpaper. Clicking the orb still opens the
+  popup; turn the HUD off in the widget's settings to have Meta+A open the popup again.
+- **The wake word floats the core over the screen**, see-through: it never takes clicks or the
+  keyboard, shows what you said and the reply, and fades a few seconds later.
+- **Start-up sequence** when NEXUS comes online, and **short sound effects** (open, listen, done,
+  error). Switch either off, or the wake-word HUD, in NEXUS (`[ui] hud_on_wake / hud_boot /
+  hud_sounds`, or Settings → HUD on Hyprland).
+- Everything is original artwork and sound. Needs NEXUS from 2027-01 or later (`git -C ~/NEXUS pull`).
+
+## 2027-01 — Rename it
 
 - **Rename it**: say "call yourself Friday" (or run `nexus --rename Friday --also Fri,Jay`) and the
   widget's title, tooltip, approval card and hints use the new name right away; it wakes to the new

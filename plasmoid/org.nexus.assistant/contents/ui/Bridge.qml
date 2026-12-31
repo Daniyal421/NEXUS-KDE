@@ -36,6 +36,20 @@ Item {
     property var remote: ({ enabled: false, running: false, devices: [] })  // the phone app
     property var remotePair: null           // {code, qr, link, seconds} while pairing
     property var _usedFiles: []
+    // the fullscreen HUD: live system numbers (only sent while it's open), voice levels, switches
+    property var sys: ({})
+    property real micLevel: 0
+    property real ttsLevel: 0
+    property bool hudOnWake: true
+    property bool hudBoot: true
+    property bool hudSounds: true
+    readonly property bool online: connected
+    readonly property bool speaking: state === "speaking"
+    readonly property bool listening: state === "listening" || state === "transcribing"
+    readonly property bool working: ["thinking", "acting", "working"].indexOf(state) >= 0
+    readonly property bool speech: false
+    signal wake()
+    signal replyDone()
     readonly property var activeAgent: {
         for (let i = 0; i < agents.length; i++)
             if (["planning", "running", "paused"].indexOf(agents[i].state) >= 0) return agents[i]
@@ -115,6 +129,7 @@ Item {
             for (const c of (m.conversation || [])) _add(c.role, c.text, "msg", c.time)
             agents = m.agents || []; agentSchedules = m.agentSchedules || []; library = m.library || []
             away = m.away || ({ on: false }); remote = m.remote || ({ enabled: false, running: false, devices: [] })
+            hudOnWake = m.hudOnWake !== false; hudBoot = m.hudBoot !== false; hudSounds = m.hudSounds !== false
             break
         case "name":
             name = m.name || "NEXUS"
@@ -143,6 +158,7 @@ Item {
                 _caption("assistant", m.text, state === "speaking" ? 0 : _readMs(m.text))
             }
             _usedFiles = []
+            replyDone()
             break
         case "proactive": _add("assistant", m.text, "proactive", m.time); _caption("assistant", m.text, _readMs(m.text)); break
         case "tool":
@@ -166,6 +182,10 @@ Item {
         case "away": away = m; break
         case "remote": remote = m; break
         case "remote_pair": remotePair = m; break
+        case "sys": sys = m; break
+        case "level": micLevel = m.mic || 0; ttsLevel = m.tts || 0; break
+        case "wake": wake(); break
+        case "hud_prefs": hudOnWake = m.hudOnWake; hudBoot = m.hudBoot; hudSounds = m.hudSounds; break
         }
     }
 
@@ -179,6 +199,7 @@ Item {
                 sendTextMessage(JSON.stringify({ cmd: "hello" }))
             } else if (status === WebSocket.Closed || status === WebSocket.Error) {
                 bridge.connected = false
+                bridge.micLevel = 0; bridge.ttsLevel = 0
                 retry.restart()
             }
         }

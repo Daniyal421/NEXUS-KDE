@@ -6,11 +6,106 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.plasma5support as P5Support
+import QtQuick.Window
 
 PlasmoidItem {
     id: root
 
     readonly property Bridge nexus: Bridge {}
+
+    // ── the HUD ───────────────────────────────────────────────────────────
+    // Meta+A opens it fullscreen (when "Open the HUD with Meta+A" is on); the wake word and NEXUS
+    // coming online float the core over the screen, see-through. Both are created only while
+    // showing, so they cost nothing otherwise.
+    readonly property HudStyle hudStyle: HudStyle {
+        accent: Kirigami.Theme.highlightColor
+        motion: Kirigami.Units.longDuration > 0 ? 1 : 0
+    }
+    property bool hudOpen: false
+    property bool overlayOn: false
+    property bool overlayBoot: false
+    property real overlayBootP: 1
+    property bool _booted: false
+    readonly property rect hudArea: Plasmoid.containment ? Plasmoid.containment.screenGeometry : Qt.rect(0, 0, 1920, 1080)
+
+    function openHud() {
+        overlayOn = false
+        if (!hudOpen) sfx("open")
+        hudOpen = true
+    }
+    function closeHud() { hudOpen = false }
+    function floatHud(boot) {
+        if (hudOpen || !nexus.connected && !boot) return
+        overlayBoot = boot
+        overlayBootP = boot ? 0 : 1
+        if (!overlayOn && !boot) sfx("listen")
+        overlayOn = true
+        if (boot) { sfx("boot"); bootAnim.restart() } else overlayHide.restart()
+    }
+    onHudOpenChanged: nexus.send({ cmd: "hud", open: hudOpen })
+
+    Loader {
+        active: root.hudOpen
+        sourceComponent: HudWindow {
+            hs: root.hudStyle
+            nx: root.nexus
+            x: root.hudArea.x; y: root.hudArea.y
+            width: root.hudArea.width; height: root.hudArea.height
+            visibility: Window.FullScreen
+            onCloseRequested: root.closeHud()
+            Component.onCompleted: { requestActivate(); Qt.callLater(focusChat) }
+        }
+    }
+    Loader {
+        active: root.overlayOn
+        sourceComponent: HudOverlay {
+            hs: root.hudStyle
+            nx: root.nexus
+            area: root.hudArea
+            booting: root.overlayBoot
+            bootP: root.overlayBootP
+            visible: true
+        }
+    }
+    NumberAnimation on overlayBootP { id: bootAnim; running: false; from: 0; to: 1; duration: 2600; easing.type: Easing.InOutCubic
+        onFinished: overlayHide.restart() }
+    // fade once things go quiet; an approval waiting keeps it up (and opens the popup to answer)
+    readonly property bool hudBusy: nexus.busy || nexus.approval !== null || nexus.streaming !== ""
+    onHudBusyChanged: if (overlayOn && !hudBusy) overlayHide.restart()
+    Timer {
+        id: overlayHide
+        interval: root.overlayBoot ? 1400 : 6000
+        onTriggered: if (!root.hudBusy || root.overlayBoot) { root.overlayOn = false; root.overlayBoot = false }
+    }
+    Connections {
+        target: root.nexus
+        function onWake() { if (root.nexus.hudOnWake) root.floatHud(false) }
+        function onConnectedChanged() {
+            if (root.nexus.connected && !root._booted) { root._booted = true; bootLater.restart() }
+        }
+        function onStateChanged() {
+            if (!root.hudOpen && !root.overlayOn) return
+            if (root.nexus.state === "error") root.sfx("error")
+        }
+        function onReplyDone() { if (root.hudOpen || root.overlayOn) root.sfx("done") }
+    }
+    // hello carries the HUD switches, so decide on the start-up sequence just after it
+    Timer { id: bootLater; interval: 900; onTriggered: if (root.nexus.hudBoot) root.floatHud(true) }
+
+    // short tones, with an off switch (Settings → HUD in NEXUS, or [ui] hud_sounds)
+    property double _lastSfx: 0
+    function sfx(name) {
+        if (!nexus.hudSounds || Date.now() - _lastSfx < 120) return
+        _lastSfx = Date.now()
+        const f = Qt.resolvedUrl("../sounds/" + name + ".wav").toString().replace("file://", "")
+        sfxExec.connectSource("pw-play '" + f + "' 2>/dev/null || paplay '" + f + "' 2>/dev/null")
+    }
+    P5Support.DataSource {
+        id: sfxExec
+        engine: "executable"
+        onNewData: source => disconnectSource(source)
+    }
 
     toolTipMainText: nexus.name
     toolTipSubText: nexus.approval ? i18n("Waiting for your approval") : nexus.stateText
@@ -123,8 +218,13 @@ PlasmoidItem {
     Connections {
         target: root.nexus
         function onControl(command) {
-            if (command === "toggle") root.expanded = !root.expanded
-            else if (command === "hide") root.expanded = false
+            const hud = Plasmoid.configuration.useHud
+            if (command === "toggle") {
+                if (hud) { if (root.hudOpen) root.closeHud(); else root.openHud() }
+                else root.expanded = !root.expanded
+            } else if (command === "hide") { root.expanded = false; root.closeHud() }
+            else if (command === "expand" && hud) root.openHud()
+            else if (command === "show" && root.hudOpen) return      // already on screen (e.g. an approval)
             else if (["show", "expand", "listen"].indexOf(command) >= 0) root.expanded = true
         }
     }

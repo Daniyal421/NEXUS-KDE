@@ -89,7 +89,9 @@ saves a backup of your config first.
 
 ## Using it
 
-- **Click the orb** (or Meta+A) to chat. **Middle-click** it, or press Meta+Space, to talk.
+- **Meta+A** opens the fullscreen HUD (core, system gauges, agents, chat); **Esc** closes it. Saying
+  the wake word floats the core over the screen without taking clicks.
+- **Click the orb** to chat in the popup. **Middle-click** it, or press Meta+Space, to talk.
 - **Captions** show next to the orb in a horizontal panel while you talk and while NEXUS
   replies; they hide while the chat is open. Right-click the orb → *Configure NEXUS…* to
   switch them off or set their width.

@@ -12,5 +12,9 @@
       <label>Maximum caption width, in grid units</label>
       <default>22</default>
     </entry>
+    <entry name="useHud" type="Bool">
+      <label>Meta+A opens the fullscreen HUD</label>
+      <default>true</default>
+    </entry>
   </group>
 </kcfg>

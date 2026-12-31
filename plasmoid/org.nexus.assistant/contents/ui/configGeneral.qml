@@ -9,8 +9,14 @@ import org.kde.kcmutils as KCM
 KCM.SimpleKCM {
     property alias cfg_showCaptions: showCaptions.checked
     property alias cfg_captionWidth: captionWidth.value
+    property alias cfg_useHud: useHud.checked
 
     Kirigami.FormLayout {
+        QQC2.CheckBox {
+            id: useHud
+            Kirigami.FormData.label: i18n("HUD:")
+            text: i18n("Meta+A opens the fullscreen HUD (clicking the orb still opens the popup)")
+        }
         QQC2.CheckBox {
             id: showCaptions
             Kirigami.FormData.label: i18n("Captions:")
