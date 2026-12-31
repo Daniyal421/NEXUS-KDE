@@ -24,6 +24,28 @@ Item {
     property var models: []
     property bool starting: false
     readonly property ListModel messages: ListModel {}
+    // Agents and Memory (same data as the Hyprland panel's Agent and Memory pages)
+    property var agents: []                 // newest first: {id, goal, state, steps, log, report, model}
+    property var agentSchedules: []         // {id, text}
+    property var library: []                // {id, title, kind, size, tags, enabled, status, error, chunks}
+    property var librarySearch: null        // {query, items}
+    property var libraryText: null          // {id, text}
+    property var memoryFacts: []            // {id, kind, content, pinned}
+    property var _usedFiles: []
+    readonly property var activeAgent: {
+        for (let i = 0; i < agents.length; i++)
+            if (["planning", "running", "paused"].indexOf(agents[i].state) >= 0) return agents[i]
+        return null
+    }
+    function agentCommand(action, id, goal) { send({ cmd: "agent", action: action, id: id || "", goal: goal || "" }) }
+    function libraryCommand(action, extra) { send(Object.assign({ cmd: "library", action: action }, extra || {})) }
+    function memoriesCommand(action, extra) { send(Object.assign({ cmd: "memories", action: action }, extra || {})) }
+    function _mergeAgent(run) {
+        const list = agents.filter(r => r.id !== run.id)
+        list.unshift(run)
+        list.sort((a, b) => b.created - a.created)
+        agents = list.slice(0, 10)
+    }
 
     readonly property bool busy: ["thinking", "acting", "working", "listening", "speaking", "transcribing"].indexOf(state) >= 0
     readonly property string stateText: {
@@ -87,6 +109,7 @@ Item {
             voice = m.voice || "off"; micMuted = !!m.micMuted; approval = m.approval || null
             messages.clear(); streaming = ""
             for (const c of (m.conversation || [])) _add(c.role, c.text, "msg", c.time)
+            agents = m.agents || []; agentSchedules = m.agentSchedules || []; library = m.library || []
             break
         case "state": {
             const prev = state
@@ -108,8 +131,10 @@ Item {
             streaming = ""
             if (m.text) {
                 _add("assistant", m.text, m.ok === false ? "error" : "msg", m.time)
+                if (_usedFiles.length) _add("tool", i18n("Used from memory: %1", _usedFiles.join(" · ")), "tool")
                 _caption("assistant", m.text, state === "speaking" ? 0 : _readMs(m.text))
             }
+            _usedFiles = []
             break
         case "proactive": _add("assistant", m.text, "proactive", m.time); _caption("assistant", m.text, _readMs(m.text)); break
         case "tool":
@@ -122,6 +147,14 @@ Item {
         case "models": models = m.models || []; model = m.active || model; break
         case "control": control(m.command); break
         case "toast": toast(m.kind, m.text); break
+        case "agent": if (m.run) _mergeAgent(m.run); break
+        case "agents": agents = m.runs || []; break
+        case "agent_schedules": agentSchedules = m.items || []; break
+        case "library": library = m.items || []; break
+        case "library_search": librarySearch = { query: m.query, items: m.items || [] }; break
+        case "library_text": libraryText = { id: m.id, text: m.text || "" }; break
+        case "library_used": _usedFiles = m.items || []; break
+        case "memories": memoryFacts = m.items || []; break
         }
     }
 

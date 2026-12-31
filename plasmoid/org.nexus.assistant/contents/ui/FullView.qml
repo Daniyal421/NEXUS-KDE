@@ -68,6 +68,18 @@ PlasmaExtras.Representation {
     contentItem: ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
 
+        PlasmaComponents.TabBar {
+            id: tabs
+            Layout.fillWidth: true
+            visible: full.nexus.connected
+            PlasmaComponents.TabButton { text: i18n("Chat"); icon.name: "dialog-messages" }
+            PlasmaComponents.TabButton {
+                text: full.nexus.activeAgent ? i18n("Agents •") : i18n("Agents")
+                icon.name: "system-run"
+            }
+            PlasmaComponents.TabButton { text: i18n("Memory"); icon.name: "folder-documents" }
+        }
+
         PlasmaExtras.PlaceholderMessage {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -84,6 +96,13 @@ PlasmaExtras.Representation {
             }
         }
 
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: full.nexus.connected
+            currentIndex: tabs.currentIndex
+
+        ColumnLayout {  // chat
         PlasmaExtras.PlaceholderMessage {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -119,6 +138,11 @@ PlasmaExtras.Representation {
                 }
             }
         }
+        }  // chat
+
+        AgentsView { nexus: full.nexus }
+        MemoryView { nexus: full.nexus }
+        }  // StackLayout
 
         ApprovalCard {
             Layout.fillWidth: true
