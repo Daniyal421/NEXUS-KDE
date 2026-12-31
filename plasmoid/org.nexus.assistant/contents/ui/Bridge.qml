@@ -31,6 +31,9 @@ Item {
     property var librarySearch: null        // {query, items}
     property var libraryText: null          // {id, text}
     property var memoryFacts: []            // {id, kind, content, pinned}
+    property var away: ({ on: false })      // Away mode: {on, since, steps, agentsRunning, pausedAgents, minBattery}
+    property var remote: ({ enabled: false, running: false, devices: [] })  // the phone app
+    property var remotePair: null           // {code, qr, link, seconds} while pairing
     property var _usedFiles: []
     readonly property var activeAgent: {
         for (let i = 0; i < agents.length; i++)
@@ -110,6 +113,7 @@ Item {
             messages.clear(); streaming = ""
             for (const c of (m.conversation || [])) _add(c.role, c.text, "msg", c.time)
             agents = m.agents || []; agentSchedules = m.agentSchedules || []; library = m.library || []
+            away = m.away || ({ on: false }); remote = m.remote || ({ enabled: false, running: false, devices: [] })
             break
         case "state": {
             const prev = state
@@ -155,6 +159,9 @@ Item {
         case "library_text": libraryText = { id: m.id, text: m.text || "" }; break
         case "library_used": _usedFiles = m.items || []; break
         case "memories": memoryFacts = m.items || []; break
+        case "away": away = m; break
+        case "remote": remote = m; break
+        case "remote_pair": remotePair = m; break
         }
     }
 

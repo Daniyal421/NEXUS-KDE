@@ -23,7 +23,7 @@ WHISPER_DIR="$HOME/whisper.cpp"
 PLASMOID_ID="org.nexus.assistant"
 OLLAMA_MODELS=(qwen3:4b-instruct qwen2.5-coder:3b nomic-embed-text gemma3:4b)
 EXTRA_MODELS=(qwen3:4b qwen3:1.7b llama3.2:3b)
-PACKAGES=(git base-devel python uv cmake curl ollama portaudio ffmpeg libnotify jq wl-clipboard poppler
+PACKAGES=(git base-devel python uv cmake curl ollama portaudio ffmpeg libnotify jq wl-clipboard poppler qrencode openssl
           spectacle ydotool qt6-websockets plasma5support kconfig)
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LOG="$HOME/.cache/nexus-kde-install-$STAMP.log"
@@ -152,6 +152,8 @@ questions() {
     echo "   rule so your user can use /dev/uinput. Everything else works without it.${c_off}"
     ask_yn WANT_INPUT "Let NEXUS type and click (adds that udev rule and the 'input' group)?" n
     ask_yn WANT_EXTRA_MODELS "Also download extra Ollama models (${EXTRA_MODELS[*]}, ~7 GB)?" n
+    ask_yn WANT_PHONON "Use Phonon 2.5 speech recognition (offline, CPU, more accurate; ~2.4 GB)?" y
+    ask_yn WANT_PHONE "NEXUS phone app over Tailscale (installs tailscale and starts tailscaled at boot)?" y
     echo
     echo "   ${c_dim}Keys are stored only in ~/.config/nexus (readable by you alone), never in logs.${c_off}"
     ask NEXUS_CITY "Your city, for weather (e.g. London, UK; empty = ask later):" "${NEXUS_CITY:-}"
@@ -182,7 +184,7 @@ questions() {
     ask NEXUS_HASS_URL "Home Assistant URL (empty = none):" "${NEXUS_HASS_URL:-}"
     [[ -z "${NEXUS_HASS_URL:-}" ]] || ask_secret NEXUS_HASS_TOKEN "Home Assistant long-lived access token"
     echo
-    echo "   Summary: panel=$WANT_PANEL shortcuts=$WANT_SHORTCUTS autostart=$WANT_AUTOSTART typing=$WANT_INPUT cute-mode=$WANT_CUTE" \
+    echo "   Summary: panel=$WANT_PANEL shortcuts=$WANT_SHORTCUTS autostart=$WANT_AUTOSTART typing=$WANT_INPUT cute-mode=$WANT_CUTE phonon=${WANT_PHONON:-n} phone=${WANT_PHONE:-n}" \
          "extra-models=$WANT_EXTRA_MODELS gpu=$([[ $GPU_CUDA == y ]] && echo cuda || echo cpu)"
     local go=y
     ask_yn go "Start? This takes a while (mostly downloads, ~10 GB)." y
@@ -193,6 +195,7 @@ questions() {
 packages() {
     step "Packages"
     local all=("${PACKAGES[@]}")
+    [[ ${WANT_PHONE:-n} == y ]] && all+=(tailscale)
     if [[ $GPU_CUDA == y ]]; then
         all=("${all[@]/#ollama/ollama-cuda}")
         all+=(cuda)
@@ -233,7 +236,7 @@ nexus_setup() {
         run git clone "https://github.com/$NEXUS_REPO.git" "$NEXUS_DIR"
     fi
     run uv venv --allow-existing --python /usr/bin/python3 "$NEXUS_DIR/.venv"
-    run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "${NEXUS_DIR}[voice,vision,companion,kde]"
+    run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "${NEXUS_DIR}[voice,vision,companion,kde,phone]"
     ok "Python environment ready"
 
     whisper_build
@@ -279,6 +282,14 @@ nexus_setup() {
     run mkdir -p "$HOME/.local/bin"
     run ln -sfn "$NEXUS_DIR/.venv/bin/nexus" "$HOME/.local/bin/nexus"
     ok "NEXUS configured ('nexus' command in ~/.local/bin)"
+    if [[ ${WANT_PHONON:-n} == y ]]; then
+        run "$NEXUS_DIR/.venv/bin/nexus" --setup-phonon --yes || warn "Phonon didn't install; whisper.cpp is used. Later: nexus --setup-phonon"
+    fi
+    if [[ ${WANT_PHONE:-n} == y ]]; then
+        root systemctl enable --now tailscaled.service || warn "couldn't start tailscaled"
+        root tailscale set --operator="$USER" 2>/dev/null || true   # lets NEXUS run `tailscale serve` without sudo
+        ok "Tailscale installed. Next: sudo tailscale up (sign in), install Tailscale on the iPhone, then: nexus --setup-phone"
+    fi
 }
 
 config_update() {  # config_update <cfg>: your answers into an existing config; the rest is kept
@@ -374,11 +385,12 @@ nexus-toggle|NEXUS: open or close the chat|Meta+A|--toggle
 nexus-talk|NEXUS: talk now|Meta+Space|--activate
 nexus-explain|NEXUS: explain the selected text|Meta+X|--explain
 nexus-peek|NEXUS: show or hide its browser|Meta+Shift+B|--peek
+nexus-away|NEXUS: Away mode (low power, keeps working)|Meta+Alt+A|--away on
 EOF
         if [[ $IN_PLASMA == y ]]; then
             run qdbus6 org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel.reloadConfig >/dev/null 2>&1 || true
         fi
-        ok "Shortcuts: Meta+A chat · Meta+Space talk · Meta+X explain selection · Meta+Shift+B its browser (change them in System Settings → Shortcuts)"
+        ok "Shortcuts: Meta+A chat · Meta+Space talk · Meta+X explain selection · Meta+Shift+B its browser · Meta+Alt+A Away mode (change them in System Settings → Shortcuts)"
     fi
 
     # NEXUS's own browser window stays out of sight (its "hidden workspace" on Hyprland)

@@ -108,6 +108,15 @@ saves a backup of your config first.
   uses only the passages that match and says which items it used. Search, rename, tag, switch
   an item off, view its text or delete it (deleting removes its index too). The *Remembered
   facts* tab lists what NEXUS has learned about you, with pin and delete.
+- **Phone tab**: **Away mode** (also Meta+Alt+A or "I'm heading out"): power-saver, screen
+  off and locked (KDE's own lock screen), mic off, kept awake even with the lid shut, while NEXUS
+  and its agents keep working for your phone. Unlock to come back. Below it, pair the **NEXUS
+  phone app**: a Home Screen web app for the iPhone (chat, hold-to-talk, approvals, agents,
+  memory uploads) over your own Tailscale network. Setup asks about it; afterwards run
+  `sudo tailscale up` and `nexus --setup-phone`. Details: NEXUS's
+  [docs/PHONE.md](https://github.com/Daniyal421/NEXUS/blob/master/docs/PHONE.md).
+- **Phonon 2.5** speech recognition (offline, on the CPU) is offered during setup; whisper.cpp
+  stays as the fallback.
 
 ## How it fits together
 

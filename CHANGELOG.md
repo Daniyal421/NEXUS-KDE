@@ -1,5 +1,14 @@
 # Changelog
 
+## 2027-01 (later) — Phone app, Away mode, Phonon
+
+- **Phone tab** in the widget: Away mode switch (and Meta+Alt+A), pairing the NEXUS iPhone app with a
+  QR code, paired phones with a per-phone "can approve" switch and unpair.
+- Setup asks about Phonon 2.5 speech recognition (`nexus --setup-phonon`) and the phone app over
+  Tailscale (installs `tailscale`, enables `tailscaled`, makes you its operator). Adds `qrencode` and
+  `openssl`, and NEXUS's `phone` extra.
+- From NEXUS: offline mode (`[general] offline = true`), and Away mode recognising KDE's lock screen.
+
 ## 2027-01 — Agents and Memory
 
 - **Agents tab** in the widget: start a goal, follow the live plan and action log, pause / resume /

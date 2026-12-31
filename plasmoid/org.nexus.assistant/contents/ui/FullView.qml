@@ -78,6 +78,7 @@ PlasmaExtras.Representation {
                 icon.name: "system-run"
             }
             PlasmaComponents.TabButton { text: i18n("Memory"); icon.name: "folder-documents" }
+            PlasmaComponents.TabButton { text: full.nexus.away.on ? i18n("Phone •") : i18n("Phone"); icon.name: "smartphone" }
         }
 
         PlasmaExtras.PlaceholderMessage {
@@ -142,6 +143,7 @@ PlasmaExtras.Representation {
 
         AgentsView { nexus: full.nexus }
         MemoryView { nexus: full.nexus }
+        PhoneView { nexus: full.nexus }
         }  // StackLayout
 
         ApprovalCard {
