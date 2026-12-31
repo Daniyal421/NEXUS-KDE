@@ -23,7 +23,7 @@ WHISPER_DIR="$HOME/whisper.cpp"
 PLASMOID_ID="org.nexus.assistant"
 OLLAMA_MODELS=(qwen3:4b-instruct qwen2.5-coder:3b nomic-embed-text gemma3:4b)
 EXTRA_MODELS=(qwen3:4b qwen3:1.7b llama3.2:3b)
-PACKAGES=(git base-devel python uv cmake curl ollama portaudio ffmpeg libnotify jq wl-clipboard
+PACKAGES=(git base-devel python uv cmake curl ollama portaudio ffmpeg libnotify jq wl-clipboard poppler
           spectacle ydotool qt6-websockets plasma5support kconfig)
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LOG="$HOME/.cache/nexus-kde-install-$STAMP.log"
