@@ -7,14 +7,15 @@ QtObject {
     property color accent: "#3daee9"
     property real motion: 1                 // 0 = reduced motion
     property string font: "Noto Sans"
+    property string wallpaper: ""           // the Plasma wallpaper, frosted behind the HUD
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
     readonly property color hudBg: "#eb08090b"
-    readonly property color hudPanel: Qt.rgba(1, 1, 1, 0.035)
-    readonly property color hudBorder: Qt.rgba(1, 1, 1, 0.08)
     readonly property color textPrimary: "#f5f5f7"
-    readonly property color textSecondary: "#9da0a8"
-    readonly property color textTertiary: "#63656c"
+    readonly property color textSecondary: "#b3ffffff"
+    readonly property color textTertiary: "#80ffffff"
+    readonly property color glassEdge: Qt.rgba(1, 1, 1, 0.16)
+    readonly property color glassShine: Qt.rgba(1, 1, 1, 0.55)
     readonly property color amber: "#ffb340"
     readonly property color red: "#ff453a"
     readonly property color green: "#30d158"

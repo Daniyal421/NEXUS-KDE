@@ -33,6 +33,7 @@ PlasmoidItem {
     function openHud() {
         overlayOn = false
         if (!hudOpen) sfx("open")
+        findWallpaper()
         hudOpen = true
     }
     function closeHud() { hudOpen = false }
@@ -101,6 +102,22 @@ PlasmoidItem {
         _lastSfx = Date.now()
         const f = Qt.resolvedUrl("../sounds/" + name + ".wav").toString().replace("file://", "")
         sfxExec.connectSource("pw-play '" + f + "' 2>/dev/null || paplay '" + f + "' 2>/dev/null")
+    }
+    // the wallpaper the HUD frosts: the first desktop's image from Plasma's config (a wallpaper
+    // package resolves to its largest image)
+    function findWallpaper() {
+        wallExec.connectSource("f=\"${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc\"; "
+            + "p=$(awk '/^\\[Containments\\]\\[[0-9]+\\]\\[Wallpaper\\]\\[org.kde.image\\]\\[General\\]/{s=1;next} /^\\[/{s=0} s&&/^Image=/{print substr($0,7);exit}' \"$f\" 2>/dev/null); "
+            + "p=${p#file://}; [ -d \"$p\" ] && p=$(ls -S \"$p\"/contents/images/* 2>/dev/null | head -n1); [ -f \"$p\" ] && echo \"$p\"")
+    }
+    P5Support.DataSource {
+        id: wallExec
+        engine: "executable"
+        onNewData: (source, data) => {
+            const p = (data["stdout"] || "").trim()
+            root.hudStyle.wallpaper = p ? "file://" + p : ""
+            disconnectSource(source)
+        }
     }
     P5Support.DataSource {
         id: sfxExec

@@ -34,16 +34,16 @@ Window {
         readonly property real m: Math.max(24, width * 0.02)
         readonly property real colW: Math.min(480, (width - m * 2) * 0.26)
 
-        // ── backdrop: dark glass with a faint light behind the core ──────────
-        Rectangle { anchors.fill: parent; color: win.hs.hudBg }
-        Shape {
+        // ── backdrop: the Plasma wallpaper, frosted ──────────────────────────
+        HudBackdrop { id: frosted; anchors.fill: parent; hs: win.hs }
+        Shape {                                  // the core's light on the glass behind it
             anchors.fill: parent
             ShapePath {
                 strokeColor: "transparent"
                 fillGradient: RadialGradient {
-                    centerX: root.width / 2; centerY: core.y + core.coreSize / 2; centerRadius: root.height * 0.6
+                    centerX: root.width / 2; centerY: core.y + core.coreSize / 2; centerRadius: root.height * 0.45
                     focalX: centerX; focalY: centerY
-                    GradientStop { position: 0; color: win.hs.alpha(core.reactor.tint, 0.07) }
+                    GradientStop { position: 0; color: win.hs.alpha(core.reactor.tint, 0.16) }
                     GradientStop { position: 1; color: "transparent" }
                 }
                 startX: 0; startY: 0
@@ -120,14 +120,16 @@ Window {
             spacing: 16
             HudFrame {
                 hs: win.hs
+                backdrop: frosted.glass
                 title: "System"
                 tag: win.uptime(win.nx.sys.uptime_s)
                 Layout.fillWidth: true
-                Layout.preferredHeight: headerH + 8 + sysView.preferredHeight + 16
+                Layout.preferredHeight: headerH + 8 + sysView.preferredHeight + 18
                 HudSystems { id: sysView; anchors.fill: parent; hs: win.hs; sys: win.nx.sys || ({}) }
             }
             HudFrame {
                 hs: win.hs
+                backdrop: frosted.glass
                 title: "Agents"
                 tag: { const n = (win.nx.agents || []).filter(a => a.state === "running").length; return n ? n + " running" : "" }
                 Layout.fillWidth: true
@@ -140,12 +142,13 @@ Window {
         HudFrame {
             id: rightCol
             hs: win.hs
+            backdrop: frosted.glass
             x: root.width - root.m - width
             y: leftCol.y
             width: root.colW
             height: leftCol.height
             pad: 12
-            line: win.nx.approval !== null ? win.hs.alpha(win.hs.amber, 0.45) : win.hs.hudBorder
+            line: win.nx.approval !== null ? win.hs.alpha(win.hs.amber, 0.55) : win.hs.glassEdge
             FullView { id: panel; anchors.fill: parent; nexus: win.nx }
         }
 
