@@ -9,6 +9,9 @@
   popup; turn the HUD off in the widget's settings to have Meta+A open the popup again.
 - **The wake word floats the core over the screen**, see-through: it never takes clicks or the
   keyboard, shows what you said and the reply, and fades a few seconds later.
+- **A neural orb** at the centre: a sphere of glowing grains with a faint web of filaments and a
+  hot core, drawn by a GPU shader in your accent colour. It drifts when idle, churns while
+  thinking and swells with the voice. (Look inspired by OpenUltron's orb; the shader is our own.)
 - **Liquid glass**: the HUD frosts your Plasma wallpaper and its panels are glass over it (they
   refract what's behind, with a soft shadow, a top sheen and a bright edge). System stats are ring
   gauges, the core is a glass orb inside concentric rings that ripple with the voice, and the
