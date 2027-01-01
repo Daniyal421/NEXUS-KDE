@@ -1,6 +1,6 @@
 // Colours and type for the fullscreen HUD, built from KDE's accent colour (Plasma can take that
 // from the wallpaper: System Settings → Colours → Accent colour from wallpaper).
-// Inter for type (the desktop's font is the fallback).
+// Iosevka for type when installed, else the bundled Inter, else the desktop's font.
 import QtQuick
 
 QtObject {
@@ -13,7 +13,10 @@ QtObject {
     property FontLoader _interSemiBold: FontLoader { source: Qt.resolvedUrl("fonts/Inter-SemiBold.ttf") }
     property FontLoader _interBold: FontLoader { source: Qt.resolvedUrl("fonts/Inter-Bold.ttf") }
     property string fallbackFont: "Noto Sans"
-    readonly property string font: _inter.status === FontLoader.Ready ? _inter.name : fallbackFont
+    // Iosevka when it's installed (ttc-iosevka / ttf-iosevka), otherwise the bundled Inter
+    readonly property bool hasIosevka: Qt.fontFamilies().indexOf("Iosevka") >= 0
+    readonly property string font: hasIosevka ? "Iosevka"
+        : _inter.status === FontLoader.Ready ? _inter.name : fallbackFont
     property string wallpaper: ""           // the Plasma wallpaper, frosted behind the HUD
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 

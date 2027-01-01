@@ -37,7 +37,7 @@ Item {
                 : ({ idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking",
                      approval: "Needs your approval", error: "Something went wrong", offline: "Not running" })[reactor.st]
             color: reactor.st === "approval" ? hc.hs.amber : reactor.st === "error" ? hc.hs.red : hc.hs.textPrimary
-            font.family: hc.hs.font; font.pixelSize: 30; font.weight: Font.DemiBold; font.letterSpacing: -0.7
+            font.family: hc.hs.font; font.pixelSize: 30; font.weight: Font.DemiBold
         }
         Text {                                   // what was heard, the live step, or the reply as it streams
             width: parent.width

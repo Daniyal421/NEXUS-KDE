@@ -90,7 +90,7 @@ Window {
                         anchors.right: parent.right
                         text: win.pad2(win.now.getHours()) + ":" + win.pad2(win.now.getMinutes())
                         color: win.hs.textPrimary
-                        font.family: win.hs.font; font.pixelSize: 40; font.weight: Font.Light; font.letterSpacing: -1.4
+                        font.family: win.hs.font; font.pixelSize: 40; font.weight: Font.Light; font.letterSpacing: -0.5
                         font.features: { "tnum": 1 }
                     }
                     Text {

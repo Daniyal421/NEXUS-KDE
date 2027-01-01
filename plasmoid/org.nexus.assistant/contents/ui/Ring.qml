@@ -53,7 +53,7 @@ Item {
             anchors.centerIn: parent
             text: r.text
             color: r.hs.textPrimary
-            font.family: r.hs.font; font.pixelSize: r.text.length > 4 ? 12 : 17; font.weight: Font.DemiBold; font.letterSpacing: -0.4
+            font.family: r.hs.font; font.pixelSize: r.text.length > 4 ? 12 : 17; font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
     }

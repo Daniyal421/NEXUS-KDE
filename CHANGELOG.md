@@ -9,9 +9,9 @@
   popup; turn the HUD off in the widget's settings to have Meta+A open the popup again.
 - **The wake word floats the core over the screen**, see-through: it never takes clicks or the
   keyboard, shows what you said and the reply, and fades a few seconds later.
-- **New type in the HUD**: Inter (bundled, SIL Open Font License, nothing to install) with a real
-  scale: a big light clock, a bold status line, medium-weight labels and tabular figures. The
-  chat panel keeps Plasma's own font, as the rest of the desktop does.
+- **New type in the HUD**: Iosevka when it's installed (`ttc-iosevka` on Arch), otherwise the
+  bundled Inter (SIL Open Font License). A real scale: a big light clock, a bold status line and
+  medium-weight labels. The chat panel keeps Plasma's own font, as the rest of the desktop does.
 - **A neural orb** at the centre: a sphere of glowing grains with a faint web of filaments and a
   hot core, drawn by a GPU shader in your accent colour. It drifts when idle, churns while
   thinking and swells with the voice. (Look inspired by OpenUltron's orb; the shader is our own.)
