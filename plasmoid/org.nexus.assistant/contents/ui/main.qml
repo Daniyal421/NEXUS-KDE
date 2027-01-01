@@ -20,7 +20,7 @@ PlasmoidItem {
     // showing, so they cost nothing otherwise.
     readonly property HudStyle hudStyle: HudStyle {
         accent: Kirigami.Theme.highlightColor
-        font: Kirigami.Theme.defaultFont.family
+        fallbackFont: Kirigami.Theme.defaultFont.family
         motion: Kirigami.Units.longDuration > 0 ? 1 : 0
     }
     property bool hudOpen: false

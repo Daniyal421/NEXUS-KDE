@@ -37,7 +37,7 @@ Item {
                 : ({ idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking",
                      approval: "Needs your approval", error: "Something went wrong", offline: "Not running" })[reactor.st]
             color: reactor.st === "approval" ? hc.hs.amber : reactor.st === "error" ? hc.hs.red : hc.hs.textPrimary
-            font.family: hc.hs.font; font.pixelSize: 20; font.weight: Font.Medium
+            font.family: hc.hs.font; font.pixelSize: 30; font.weight: Font.DemiBold; font.letterSpacing: -0.7
         }
         Text {                                   // what was heard, the live step, or the reply as it streams
             width: parent.width
@@ -56,8 +56,8 @@ Item {
             text: caption.length > 240 ? "\u2026" + caption.slice(caption.length - 240) : caption
             textFormat: Text.PlainText
             color: hc.hs.textSecondary
-            font.family: hc.hs.font; font.pixelSize: 15
-            lineHeight: 1.3
+            font.family: hc.hs.font; font.pixelSize: 15; font.weight: Font.Normal
+            lineHeight: 1.4
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter

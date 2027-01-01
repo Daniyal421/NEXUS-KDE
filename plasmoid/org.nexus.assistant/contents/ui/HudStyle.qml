@@ -1,12 +1,19 @@
 // Colours and type for the fullscreen HUD, built from KDE's accent colour (Plasma can take that
-// from the wallpaper: System Settings → Colours → Accent colour from wallpaper) and the desktop's
-// own font, so it sits with the rest of Plasma.
+// from the wallpaper: System Settings → Colours → Accent colour from wallpaper).
+// Inter for type (the desktop's font is the fallback).
 import QtQuick
 
 QtObject {
     property color accent: "#3daee9"
     property real motion: 1                 // 0 = reduced motion
-    property string font: "Noto Sans"
+    // Inter (bundled in fonts/, SIL Open Font License), one file per weight
+    property FontLoader _inter: FontLoader { source: Qt.resolvedUrl("fonts/Inter-Regular.ttf") }
+    property FontLoader _interLight: FontLoader { source: Qt.resolvedUrl("fonts/Inter-Light.ttf") }
+    property FontLoader _interMedium: FontLoader { source: Qt.resolvedUrl("fonts/Inter-Medium.ttf") }
+    property FontLoader _interSemiBold: FontLoader { source: Qt.resolvedUrl("fonts/Inter-SemiBold.ttf") }
+    property FontLoader _interBold: FontLoader { source: Qt.resolvedUrl("fonts/Inter-Bold.ttf") }
+    property string fallbackFont: "Noto Sans"
+    readonly property string font: _inter.status === FontLoader.Ready ? _inter.name : fallbackFont
     property string wallpaper: ""           // the Plasma wallpaper, frosted behind the HUD
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 

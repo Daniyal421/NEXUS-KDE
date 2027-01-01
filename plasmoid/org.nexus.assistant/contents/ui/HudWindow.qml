@@ -59,7 +59,7 @@ Window {
             id: topbar
             x: root.m; y: root.m * 0.75
             width: root.width - root.m * 2
-            height: 56
+            height: 64
             Column {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
@@ -70,14 +70,14 @@ Window {
                     Text {
                         text: win.nx.name
                         color: win.hs.textPrimary
-                        font.family: win.hs.font; font.pixelSize: 16; font.weight: Font.DemiBold
+                        font.family: win.hs.font; font.pixelSize: 14; font.weight: Font.DemiBold; font.letterSpacing: 2.2
                     }
                 }
                 Text {
                     text: [win.nx.model || "", win.nx.voice !== "off" ? "voice on" : "voice off",
                            win.nx.mode && win.nx.mode !== "normal" ? win.nx.mode + " mode" : ""].filter(x => x).join("  ·  ")
                     color: win.hs.textTertiary
-                    font.family: win.hs.font; font.pixelSize: 12
+                    font.family: win.hs.font; font.pixelSize: 12; font.weight: Font.Medium
                 }
             }
             Row {
@@ -90,14 +90,14 @@ Window {
                         anchors.right: parent.right
                         text: win.pad2(win.now.getHours()) + ":" + win.pad2(win.now.getMinutes())
                         color: win.hs.textPrimary
-                        font.family: win.hs.font; font.pixelSize: 26; font.weight: Font.Light
+                        font.family: win.hs.font; font.pixelSize: 40; font.weight: Font.Light; font.letterSpacing: -1.4
                         font.features: { "tnum": 1 }
                     }
                     Text {
                         anchors.right: parent.right
                         text: Qt.formatDate(win.now, "dddd, d MMMM")
                         color: win.hs.textTertiary
-                        font.family: win.hs.font; font.pixelSize: 12
+                        font.family: win.hs.font; font.pixelSize: 13; font.weight: Font.Medium
                     }
                 }
                 HudButton {
