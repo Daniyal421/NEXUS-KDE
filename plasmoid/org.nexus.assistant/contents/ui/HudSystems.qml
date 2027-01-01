@@ -36,7 +36,7 @@ Column {
             label: "Graphics"
             value: gpu && !gpu.asleep ? gpu.pct / 100 : -1
             text: !gpu ? "–" : gpu.asleep ? "Off" : Math.round(gpu.pct) + "%"
-            detail: gpu && !gpu.asleep ? gpu.vram_gb + " / " + gpu.vram_total_gb + " GB" : gpu ? "asleep" : ""
+            detail: !gpu ? "" : gpu.detail !== undefined ? gpu.detail : gpu.asleep ? "asleep" : gpu.vram_gb + " / " + gpu.vram_total_gb + " GB"
         }
         Ring {
             readonly property var bat: sysv.sys.bat || null
